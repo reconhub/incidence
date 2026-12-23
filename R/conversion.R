@@ -186,7 +186,7 @@ as.incidence.matrix <- function(x, dates = NULL, interval = NULL,
       stop(msg)
     }
     group_sizes <- colSums(x)
-    fake_groups <- rep(x_groups, group_sizes)
+    fake_groups <- factor(rep(x_groups, group_sizes), levels = x_groups)
   } else {
     fake_groups <- NULL
   }

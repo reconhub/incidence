@@ -15,12 +15,12 @@ check_groups <- function(x, dates, na_as_group){
   if (is.null(x)) {
     return(NULL)
   }
-  x   <- factor(x)
+  x   <- if (is.factor(x)) factor(x, levels = levels(x)) else as.factor(x)
   lev <- levels(x)
   if (na_as_group && any(is.na(x))) {
     x <- as.character(x)
     x[is.na(x)] <- "NA"
-    lev <- c(lev, "NA")
+    lev <- unique(c(lev, "NA"))
   }
   if (length(x) != length(dates)) {
     stop(sprintf(

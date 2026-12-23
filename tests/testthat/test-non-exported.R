@@ -55,6 +55,16 @@ test_that("check_groups", {
                factor(c(1, 1, 2, NA, 2)))
   expect_equal(check_groups(c(1,1,2,NA,2), 1:5, na_as_group = TRUE),
                factor(c(1, 1, 2, "NA", 2)))
+  g_unused <- factor("a", levels = c("a", "b"))
+  expect_identical(check_groups(g_unused, 1, FALSE), g_unused)
+  expect_identical(
+    check_groups(factor(c("a", NA), levels = c("a", "b")), 1:2, TRUE),
+    factor(c("a", "NA"), levels = c("a", "b", "NA"))
+  )
+  expect_identical(
+    check_groups(addNA(factor(c("a", NA), levels = c("a", "b"))), 1:2, TRUE),
+    factor(c("a", "NA"), levels = c("a", "b", "NA"))
+  )
 })
 
 

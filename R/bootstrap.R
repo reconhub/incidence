@@ -47,6 +47,9 @@ bootstrap <- function(x, randomise_groups = FALSE) {
 
   ## `counts` is a vector of event counts, meant to be a column of x$counts
   boot_one_group <- function(counts) {
+    if (sum(counts) == 0L) {
+      return(x$dates[0])
+    }
     sample_(x$dates, size = sum(counts), replace = TRUE, prob = counts)
   }
 
@@ -54,7 +57,12 @@ bootstrap <- function(x, randomise_groups = FALSE) {
                        lapply(seq.int(ncol(x$counts)),
                               function(i) boot_one_group(x$counts[, i])))
   group_sizes <- colSums(x$counts)
-  new_groups <- rep(colnames(x$counts), group_sizes)
+  gnames <- colnames(x$counts)
+  if (is.null(gnames)) {
+    new_groups <- NULL
+  } else {
+    new_groups <- factor(rep(gnames, group_sizes), levels = gnames)
+  }
 
   if (randomise_groups) {
     new_groups <- sample_(new_groups)

@@ -366,6 +366,45 @@ test_that("user-defined group levels are preserved", {
   expect_identical(levels(i.df$groups), levels(g))
 })
 
+test_that("group levels with zero observations are preserved", {
+  g1 <- factor("watermelon", levels = c("watermelon", "cantaloupe"))
+  i1 <- incidence(as.Date("2020-01-23"), groups = g1)
+  expect_identical(group_names(i1), c("watermelon", "cantaloupe"))
+  expect_identical(
+    get_counts(i1),
+    matrix(c(1L, 0L), nrow = 1L, ncol = 2L,
+           dimnames = list(NULL, c("watermelon", "cantaloupe")))
+  )
+
+  g2 <- factor(c("watermelon", "watermelon"),
+               levels = c("cantaloupe", "watermelon", "honeydew"))
+  i2 <- incidence(as.Date(c("2020-01-23", "2020-01-25")), groups = g2)
+  expect_identical(group_names(i2), c("cantaloupe", "watermelon", "honeydew"))
+  expect_identical(
+    get_counts(i2),
+    matrix(c(0L, 0L, 0L, 1L, 0L, 1L, 0L, 0L, 0L), nrow = 3L, ncol = 3L,
+           dimnames = list(NULL, c("cantaloupe", "watermelon", "honeydew")))
+  )
+
+  g_na <- factor(c("watermelon", NA), levels = c("watermelon", "cantaloupe"))
+  i_na_keep <- incidence(as.Date(c("2020-01-23", "2020-01-23")),
+                         groups = g_na, na_as_group = TRUE)
+  expect_identical(group_names(i_na_keep), c("watermelon", "cantaloupe", "NA"))
+  expect_identical(as.integer(get_counts(i_na_keep)), c(1L, 0L, 1L))
+
+  i_na_drop <- incidence(as.Date(c("2020-01-23", "2020-01-23")),
+                         groups = g_na, na_as_group = FALSE)
+  expect_identical(group_names(i_na_drop), c("watermelon", "cantaloupe"))
+  expect_identical(as.integer(get_counts(i_na_drop)), c(1L, 0L))
+
+  g_addna <- addNA(factor(c("a", NA), levels = c("a", "b")))
+  i_addna <- incidence(as.Date(c("2020-01-23", "2020-01-23")),
+                       groups = g_addna, na_as_group = TRUE)
+  expect_identical(group_names(i_addna), c("a", "b", "NA"))
+  expect_identical(as.integer(get_counts(i_addna)), c(1L, 0L, 1L))
+  expect_identical(get_n(i_addna), 2L)
+})
+
 test_that("Printing returns the object", {
 
 
