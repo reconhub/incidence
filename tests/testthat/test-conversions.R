@@ -127,6 +127,10 @@ test_that("as.incidence works", {
   expect_equal(as.incidence(get_counts(i4), interval = 7L), i4)
   expect_equal(as.incidence(as.data.frame(get_counts(i4)), interval = 7L), i4)
 
+  g_unused <- factor(c("a", "a"), levels = c("a", "b"))
+  i_unused <- incidence(as.Date(c("2020-01-23", "2020-01-24")), groups = g_unused)
+  expect_equal(as.incidence(i_unused$counts, i_unused$dates), i_unused)
+
 
   msg <- "Interval needs to be specified if there is only one date."
   expect_error(as.incidence(i3$counts[1,,drop = FALSE], i3$dates[1]),

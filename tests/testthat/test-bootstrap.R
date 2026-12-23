@@ -27,6 +27,13 @@ test_that("Bootstrap incidence with groups", {
   expect_identical(x$interval, y$interval)
   expect_identical(x$interval, z$interval)
 
+  x_unused <- incidence(DATES, 3, groups = factor(groups, levels = c("tata", "toto", "empty")))
+  y_unused <- bootstrap(x_unused)
+  z_unused <- bootstrap(x_unused, randomise_groups = TRUE)
+  expect_identical(colSums(x_unused$counts), colSums(y_unused$counts))
+  expect_identical(colnames(x_unused$counts), colnames(y_unused$counts))
+  expect_identical(colSums(x_unused$counts), colSums(z_unused$counts))
+  expect_identical(colnames(x_unused$counts), colnames(z_unused$counts))
 })
 
 

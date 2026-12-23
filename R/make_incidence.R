@@ -54,8 +54,12 @@ make_incidence <- function(dates, interval = 1L, groups = NULL,
 
   ## compute counts within bins defined by the breaks
   if (!is.null(groups)) {
-    counts <- tapply(dates, groups, count.dates, breaks)
-    counts <- matrix(as.integer(unlist(counts, use.names = FALSE)),
+    counts <- vapply(split(dates, groups),
+                     count.dates,
+                     integer(length(breaks)),
+                     breaks = breaks)
+    counts <- matrix(counts,
+                     nrow = length(breaks),
                      ncol = length(levels(groups)))
     colnames(counts) <- levels(groups)
   } else {
